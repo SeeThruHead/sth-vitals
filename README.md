@@ -32,4 +32,11 @@ SYSTEM, restarted every minute if it exits).
 The CPU reads take the same `Global\Access_PCI` mutex LibreHardwareMonitor and Fan Control use, so the two never touch
 the SMN registers at the same time.
 
-Installed on: STHGAME (2 Nov 2026).
+## macOS
+
+`cargo build --release`, copy `target/release/sth-vitals` to `~/.local/bin/`, and load a launchd agent
+(`~/Library/LaunchAgents/com.shanekeulen.sth-vitals.plist`: KeepAlive, `VITALS_HOST=mac-mini`, stderr to
+`~/Library/Logs/sth-vitals.log`). On Apple silicon the temperatures come from the SMC sensors as
+`vitals_sensor_temperature_celsius{sensor}`.
+
+Installed on: STHGAME and the Mac mini (2 Nov 2026).
