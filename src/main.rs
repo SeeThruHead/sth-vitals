@@ -1,3 +1,5 @@
+#[cfg(target_os = "linux")]
+mod linux;
 mod nvidia;
 mod otlp;
 mod reading;
@@ -65,6 +67,8 @@ impl Probes {
 
     fn read(&mut self) -> Vec<Reading> {
         let common = self.system.read().into_iter().chain(self.nvidia.read());
+        #[cfg(target_os = "linux")]
+        let common = common.chain(linux::read());
         #[cfg(windows)]
         let common =
             common.chain(self.amd.as_ref().map(|amd| amd.read()).unwrap_or_default()).chain(windows::disk::read());

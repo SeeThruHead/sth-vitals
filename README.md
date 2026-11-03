@@ -8,6 +8,7 @@ name) and `job="sth-vitals"`; Grafana reads them as `vitals_*`.
 |---|---|
 | `vitals_cpu_utilization_ratio`, `vitals_memory_*`, `vitals_load_1m`, `vitals_network_*`, `vitals_uptime_seconds` | sysinfo, every OS |
 | `vitals_sensor_temperature_celsius{sensor}` | sysinfo components (Linux hwmon, macOS SMC); empty on Windows |
+| `vitals_fan_speed{chip,fan}` (rpm), `vitals_gpu_*{gpu="cardN"}` | Linux: hwmon `fanN_input`; AMD GPUs from sysfs (`gpu_busy_percent`, `mem_busy_percent`, VRAM, power, temperature) |
 | `vitals_gpu_*{gpu}`: temperature, utilization, encoder/decoder utilization, power, memory, fan | NVIDIA NVML, when present |
 | `vitals_cpu_temperature_celsius{sensor="tctl"/"ccdN"}` | Windows on AMD Zen: SMN registers through the PawnIO driver Fan Control installs |
 | `vitals_disk_temperature_celsius{disk,sensor}`, `vitals_disk_wear_ratio`, `vitals_disk_media_errors`, `vitals_disk_warning_temperature_minutes`, `vitals_disk_critical_temperature_minutes` | Windows: each NVMe drive's SMART/health log |
@@ -39,4 +40,12 @@ the SMN registers at the same time.
 `~/Library/Logs/sth-vitals.log`). On Apple silicon the temperatures come from the SMC sensors as
 `vitals_sensor_temperature_celsius{sensor}`.
 
-Installed on: STHGAME and the Mac mini (2 Nov 2026).
+## Linux
+
+Build in the same container without the target (`CARGO_TARGET_DIR=target-linux cargo build --release`), copy the
+binary to `~/.local/bin/sth-vitals`, and run it as a systemd user unit with lingering on
+(`~/.config/systemd/user/sth-vitals.service`: `Environment=VITALS_HOST=<name>`, `Restart=always`, `Nice=10`). Some
+Super I/O inputs that have nothing wired report nonsense (0, 100+, -128 °C); alerts use the named metrics, not
+`vitals_sensor_temperature_celsius`.
+
+Installed on: STHGAME and the Mac mini (2 Nov 2026), STHBAZZ (Bazzite, 3 Nov 2026).
