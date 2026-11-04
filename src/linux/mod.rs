@@ -1,9 +1,19 @@
+mod cgroups;
+mod disks;
+mod pressure;
+
 use crate::reading::Reading;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 pub fn read() -> Vec<Reading> {
-    hwmon_fans().into_iter().chain(amd_gpus()).collect()
+    hwmon_fans()
+        .into_iter()
+        .chain(amd_gpus())
+        .chain(pressure::read())
+        .chain(cgroups::read())
+        .chain(disks::read())
+        .collect()
 }
 
 fn entries(dir: &str) -> Vec<PathBuf> {

@@ -6,7 +6,10 @@ name) and `job="sth-vitals"`; Grafana reads them as `vitals_*`.
 
 | Metric | Source |
 |---|---|
-| `vitals_cpu_utilization_ratio`, `vitals_memory_*`, `vitals_load_1m`, `vitals_network_*`, `vitals_uptime_seconds` | sysinfo, every OS |
+| `vitals_cpu_utilization_ratio`, `vitals_cpu_count`, `vitals_memory_*` (with swap), `vitals_load_{1m,5m,15m}`, `vitals_network_*`, `vitals_uptime_seconds` | sysinfo, every OS |
+| `vitals_pressure_stalled_seconds_total{resource,kind}`: time anything waited for cpu, io or memory (`rate()` is the share of time) | Linux: `/proc/pressure` |
+| `vitals_unit_cpu_seconds_total`, `vitals_unit_memory_bytes`, `vitals_unit_io_bytes_total{direction}`, `vitals_unit_pressure_stalled_seconds_total{resource}`, each `{scope,unit}`: per systemd service and scope (system, user, login), so the encode worker, herdr-server (the agents) and the rest are told apart | Linux: cgroup v2 |
+| `vitals_disk_io_bytes_total{device,direction}`, `vitals_disk_busy_seconds_total{device}`, `vitals_filesystem_{size,available}_bytes{mount}` (local filesystems only, so a dead network share never blocks a read) | Linux: `/proc/diskstats`, `statvfs` |
 | `vitals_sensor_temperature_celsius{sensor}` | sysinfo components (Linux hwmon, macOS SMC); empty on Windows |
 | `vitals_fan_speed{chip,fan}` (rpm), `vitals_gpu_*{gpu="cardN"}` | Linux: hwmon `fanN_input`; AMD GPUs from sysfs (`gpu_busy_percent`, `mem_busy_percent`, VRAM, power, temperature) |
 | `vitals_gpu_*{gpu}`: temperature, utilization, encoder/decoder utilization, power, memory, fan | NVIDIA NVML, when present |
@@ -48,4 +51,6 @@ binary to `~/.local/bin/sth-vitals`, and run it as a systemd user unit with ling
 Super I/O inputs that have nothing wired report nonsense (0, 100+, -128 °C); alerts use the named metrics, not
 `vitals_sensor_temperature_celsius`.
 
-Installed on: STHGAME and the Mac mini (2 Nov 2026), STHBAZZ (Bazzite, 3 Nov 2026).
+Installed on: STHGAME and the Mac mini (2 Nov 2026), STHBAZZ (Bazzite, 3 Nov 2026), STHDEV (Omarchy, 4 Nov 2026). The
+pressure, per-service and disk readings (4 Nov 2026) are running on STHDEV, STHBAZZ and the Mac; STHGAME's Windows
+build has not been rebuilt since.

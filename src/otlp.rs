@@ -1,4 +1,4 @@
-use crate::reading::Reading;
+use crate::reading::{Kind, Reading};
 use serde_json::{Value, json};
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -16,11 +16,16 @@ pub fn payload(host: &str, readings: &[Reading]) -> Value {
 fn metric(reading: &Reading, host: &str, now: &str) -> Value {
     let labels = reading.labels.iter().map(|(k, v)| attribute(k, v));
     let attributes: Vec<Value> = [attribute("host", host)].into_iter().chain(labels).collect();
-    json!({
-        "name": reading.name,
-        "unit": reading.unit,
-        "gauge": { "dataPoints": [{ "timeUnixNano": now, "asDouble": reading.value, "attributes": attributes }] }
-    })
+    let points =
+        json!({ "dataPoints": [{ "timeUnixNano": now, "asDouble": reading.value, "attributes": attributes }] });
+    match reading.kind {
+        Kind::Gauge => json!({ "name": reading.name, "unit": reading.unit, "gauge": points }),
+        Kind::Counter => json!({
+            "name": reading.name,
+            "unit": reading.unit,
+            "sum": { "aggregationTemporality": 2, "isMonotonic": true, "dataPoints": points["dataPoints"] }
+        }),
+    }
 }
 
 fn attribute(key: &str, value: &str) -> Value {
