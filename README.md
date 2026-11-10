@@ -36,18 +36,19 @@ SYSTEM, restarted every minute if it exits).
 The CPU reads take the same `Global\Access_PCI` mutex LibreHardwareMonitor and Fan Control use, so the two never touch
 the SMN registers at the same time.
 
-## macOS
+## macOS and Linux
 
-`cargo build --release`, copy `target/release/sth-vitals` to `~/.local/bin/`, and load a launchd agent
+Install with Homebrew, on the LAN (the source is on the homelab's Gitea): `brew install seethruhead/tap/sth-vitals`.
+`sth-vitals --version` prints the version without starting anything.
+
+The formula has no service, because each machine runs it under its own name. On macOS, a launchd agent
 (`~/Library/LaunchAgents/com.shanekeulen.sth-vitals.plist`: KeepAlive, `VITALS_HOST=mac-mini`, stderr to
-`~/Library/Logs/sth-vitals.log`). On Apple silicon the temperatures come from the SMC sensors as
-`vitals_sensor_temperature_celsius{sensor}`.
+`~/Library/Logs/sth-vitals.log`) runs `/opt/homebrew/opt/sth-vitals/bin/sth-vitals`. On Apple silicon the temperatures
+come from the SMC sensors as `vitals_sensor_temperature_celsius{sensor}`.
 
-## Linux
-
-Build in the same container without the target (`CARGO_TARGET_DIR=target-linux cargo build --release`), copy the
-binary to `~/.local/bin/sth-vitals`, and run it as a systemd user unit with lingering on
-(`~/.config/systemd/user/sth-vitals.service`: `Environment=VITALS_HOST=<name>`, `Restart=always`, `Nice=10`). Some
+On Linux, a systemd user unit with lingering on (`~/.config/systemd/user/sth-vitals.service`:
+`ExecStart=/home/linuxbrew/.linuxbrew/opt/sth-vitals/bin/sth-vitals`, `Environment=VITALS_HOST=<name>`,
+`Restart=always`, `Nice=10`) runs it. Some
 Super I/O inputs that have nothing wired report nonsense (0, 100+, -128 °C); alerts use the named metrics, not
 `vitals_sensor_temperature_celsius`.
 

@@ -76,7 +76,15 @@ impl Probes {
     }
 }
 
+fn asked_for_version() -> bool {
+    std::env::args().skip(1).any(|a| a == "--version" || a == "-V")
+}
+
 fn main() {
+    if asked_for_version() {
+        println!("sth-vitals {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     let config = Config::from_env();
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(10))).build().into();
     let mut probes = Probes::open(&config);
