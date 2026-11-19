@@ -7,6 +7,7 @@ name) and `job="sth-vitals"`; Grafana reads them as `vitals_*`.
 | Metric | Source |
 |---|---|
 | `vitals_cpu_utilization_ratio`, `vitals_cpu_count`, `vitals_memory_*` (with swap), `vitals_load_{1m,5m,15m}`, `vitals_network_*`, `vitals_uptime_seconds` | sysinfo, every OS |
+| `vitals_process_count`: how many processes exist (kernel threads left out); `vitals_command_process_count{command}`: how many share one command name, for each name with 25 or more (so a leak of one program shows by name) | sysinfo, every OS |
 | `vitals_pressure_stalled_seconds_total{resource,kind}`: time anything waited for cpu, io or memory (`rate()` is the share of time) | Linux: `/proc/pressure` |
 | `vitals_unit_cpu_seconds_total`, `vitals_unit_memory_bytes`, `vitals_unit_io_bytes_total{direction}`, `vitals_unit_pressure_stalled_seconds_total{resource}`, each `{scope,unit}`: per systemd service and scope (system, user, login), so the encode worker, herdr-server (the agents) and the rest are told apart | Linux: cgroup v2 |
 | `vitals_disk_io_bytes_total{device,direction}`, `vitals_disk_busy_seconds_total{device}`, `vitals_filesystem_{size,available}_bytes{mount}` (local filesystems only, so a dead network share never blocks a read) | Linux: `/proc/diskstats`, `statvfs` |

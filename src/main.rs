@@ -2,12 +2,14 @@
 mod linux;
 mod nvidia;
 mod otlp;
+mod processes;
 mod reading;
 mod system;
 #[cfg(windows)]
 mod windows;
 
 use nvidia::NvidiaProbe;
+use processes::ProcessProbe;
 use reading::Reading;
 use std::time::Duration;
 use system::SystemProbe;
@@ -45,6 +47,7 @@ fn default_host() -> String {
 
 struct Probes {
     system: SystemProbe,
+    processes: ProcessProbe,
     nvidia: NvidiaProbe,
     #[cfg(windows)]
     amd: Option<windows::amd::AmdProbe>,
@@ -55,6 +58,7 @@ impl Probes {
     fn open(config: &Config) -> Self {
         Self {
             system: SystemProbe::new(),
+            processes: ProcessProbe::new(),
             nvidia: NvidiaProbe::new(),
             #[cfg(windows)]
             amd: config.amd_module.as_ref().and_then(|path| {
@@ -66,7 +70,7 @@ impl Probes {
     }
 
     fn read(&mut self) -> Vec<Reading> {
-        let common = self.system.read().into_iter().chain(self.nvidia.read());
+        let common = self.system.read().into_iter().chain(self.processes.read()).chain(self.nvidia.read());
         #[cfg(target_os = "linux")]
         let common = common.chain(linux::read());
         #[cfg(windows)]
